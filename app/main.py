@@ -3,8 +3,19 @@ from fastapi.responses import JSONResponse
 
 from app.config.db import ping
 from app.exceptions import AppException
+from app.routes.query_routes import router as query_router
 
 app = FastAPI(title="Resource Radar", description="A tool to manage resources efficiently in client projects.", version="1.0.0")
+
+app.include_router(query_router)
+
+@app.get("/", status_code=302, summary="Redirect to Health Check", description="Redirects to the health check endpoint.")
+def root():
+  return JSONResponse(
+    status_code=302,
+    content={"message": "Redirecting to /health"},
+    headers={"Location": "/health"}
+  )
 
 @app.get("/health", status_code=200, summary="Health Check", description="Check the health status of the Resource Radar application.")
 def health_check():

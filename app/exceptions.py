@@ -11,10 +11,8 @@ class AppException(Exception):
 class NotFoundException(AppException):
   status_code = 404
 
-
 class DuplicateException(AppException):
   status_code = 409
-
 
 class ValidationException(AppException):
   status_code = 422    
