@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 from langchain_core.messages import HumanMessage
 
-from app.graph.project_graph import project_graph
+from app.graph.project.graph import project_graph
 from app.schemas.api import ProjectCreateRequest, ProjectPlanResponse
 
 router = APIRouter(prefix="/projects", tags=["projects"])

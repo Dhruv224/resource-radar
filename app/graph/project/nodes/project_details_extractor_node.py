@@ -3,9 +3,9 @@ import logging
 from langchain_core.messages import HumanMessage
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 
-from app.config.llm import llm_lite
-from app.constants.prompts import PROJECT_DETAIL_EXTRACTOR_PROMPT
-from app.graph.state import AgentState
+from app.core.llm import llm_lite
+from app.graph.project.prompt import PROJECT_DETAIL_EXTRACTOR_PROMPT
+from app.graph.project.state import AgentState
 from app.schemas.llm_output import ExtractProjectDetails
 from app.tools.date_tools import get_default_start_date
 

@@ -3,8 +3,8 @@ import logging
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 
-from app.config.db import ping
-from app.exceptions import AppException
+from app.core.db import ping
+from app.core.exceptions import AppException
 from app.routes.query_routes import router as query_router
 from app.routes.project_routes import router as project_router
 

@@ -4,9 +4,9 @@ from typing import List, Optional
 from bson import ObjectId
 from bson.errors import InvalidId
 
-from app.config.db import employees
-from app.constants.constants import DEFAULT_LIMIT, MAX_LIMIT
-from app.exceptions import NotFoundException, ValidationException
+from app.core.db import employees
+from app.core.constants import DEFAULT_LIMIT, MAX_LIMIT
+from app.core.exceptions import NotFoundException, ValidationException
 from app.models.employee import Employee
 
 def _parse(doc: dict) -> Employee:

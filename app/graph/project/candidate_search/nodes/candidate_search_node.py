@@ -3,9 +3,9 @@ import logging
 from langchain_core.messages import HumanMessage
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 
-from app.config.llm import llm
-from app.constants.prompts import CANDIDATE_SEARCH_PROMPT
-from app.graph.state import CandidateSearchState
+from app.core.llm import llm
+from app.graph.project.candidate_search.prompt import CANDIDATE_SEARCH_PROMPT
+from app.graph.project.candidate_search.state import CandidateSearchState
 from app.schemas.llm_output import RoleCandidates
 from app.tools.employee_tools import (
     get_available_employees,

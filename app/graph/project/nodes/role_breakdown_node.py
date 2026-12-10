@@ -2,9 +2,9 @@ import logging
 
 from langchain_core.prompts import ChatPromptTemplate
 
-from app.config.llm import llm_lite
-from app.constants.prompts import ROLE_BREAKDOWN_PROMPT
-from app.graph.state import AgentState
+from app.core.llm import llm_lite
+from app.graph.project.prompt import ROLE_BREAKDOWN_PROMPT
+from app.graph.project.state import AgentState
 from app.schemas.llm_output import RoleBreakdown
 
 logger = logging.getLogger(__name__)

@@ -3,7 +3,7 @@ from typing import List, Optional
 
 from langchain_core.tools import tool
 
-from app.constants.constants import DEFAULT_LIMIT
+from app.core.constants import DEFAULT_LIMIT
 from app.repositories import employee_repository
 from app.tools.utils import to_json
 

@@ -4,7 +4,7 @@ Run from the project root:
     python -m scripts.seed_db
 """
 
-from app.config.db import assignments, employees, projects
+from app.core.db import assignments, employees, projects
 
 EMPLOYEES = [
     {

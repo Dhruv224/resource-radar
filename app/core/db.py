@@ -1,7 +1,7 @@
 from pymongo import MongoClient
 from pymongo.database import Database
 
-from app.config.env import settings
+from app.core.env import settings
 
 client: MongoClient = MongoClient(settings.mongodb_uri)
 db: Database = client[settings.db_name]

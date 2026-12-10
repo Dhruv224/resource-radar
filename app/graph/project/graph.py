@@ -2,14 +2,14 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
 from langgraph.types import Send
 
-from app.agent_nodes.project_details_extractor_node import (
+from app.graph.project.nodes.project_details_extractor_node import (
     EXTRACTOR_TOOLS,
     finalize_extraction_node,
     project_details_extractor_node,
 )
-from app.agent_nodes.role_breakdown_node import role_breakdown_node
-from app.agent_nodes.suggestion_node import find_candidates_node, team_builder_node
-from app.graph.state import AgentState
+from app.graph.project.nodes.role_breakdown_node import role_breakdown_node
+from app.graph.project.nodes.suggestion_node import find_candidates_node, team_builder_node
+from app.graph.project.state import AgentState
 
 workflow = StateGraph(AgentState)
 

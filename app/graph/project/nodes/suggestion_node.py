@@ -2,8 +2,8 @@ import logging
 
 from langchain_core.messages import HumanMessage
 
-from app.graph.candidate_search_graph import candidate_search_graph
-from app.graph.state import AgentState
+from app.graph.project.candidate_search.graph import candidate_search_graph
+from app.graph.project.state import AgentState
 from app.repositories import employee_repository
 from app.schemas.llm_output import ResourcePlan, RoleRequirement
 

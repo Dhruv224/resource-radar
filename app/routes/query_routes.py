@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 from langchain_core.messages import HumanMessage
 
-from app.graph.query_graph import query_graph
+from app.graph.query.graph import query_graph
 from app.schemas.api import QueryRequest, QueryResponse
 
 router = APIRouter(prefix="/query", tags=["query"])

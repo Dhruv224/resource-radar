@@ -1,12 +1,12 @@
 from langgraph.graph import END, START, StateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
 
-from app.agent_nodes.candidate_search_node import (
+from app.graph.project.candidate_search.nodes.candidate_search_node import (
     CANDIDATE_SEARCH_TOOLS,
     candidate_search_node,
     finalize_candidate_node,
 )
-from app.graph.state import CandidateSearchState
+from app.graph.project.candidate_search.state import CandidateSearchState
 
 workflow = StateGraph(CandidateSearchState)
 

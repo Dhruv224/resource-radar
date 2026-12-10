@@ -12,9 +12,6 @@ from app.schemas.llm_output import (
     SuggestedAssignment,
 )
 
-class QueryState(TypedDict):
-    messages: Annotated[list[BaseMessage], add_messages]
-
 class AgentState(TypedDict):
     messages: Annotated[list[BaseMessage], add_messages]
     extracted_project: Optional[ExtractProjectDetails]
@@ -22,9 +19,3 @@ class AgentState(TypedDict):
     role_suggestions: Annotated[list[SuggestedAssignment], operator.add]
     unfulfilled_roles: Annotated[list[str], operator.add]
     resource_plan: Optional[ResourcePlan]
-
-class CandidateSearchState(TypedDict):
-    role: RoleRequirement
-    messages: Annotated[list[BaseMessage], add_messages]
-    suggestions: Optional[list[SuggestedAssignment]]
-    shortfall_note: Optional[str]

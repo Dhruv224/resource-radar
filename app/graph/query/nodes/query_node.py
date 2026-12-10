@@ -1,8 +1,8 @@
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 
-from app.config.llm import llm
-from app.constants.prompts import QUERY_PROMPT
-from app.graph.state import QueryState
+from app.core.llm import llm
+from app.graph.query.prompt import QUERY_PROMPT
+from app.graph.query.state import QueryState
 from app.tools import ALL_TOOLS
 
 query_prompt = ChatPromptTemplate.from_messages([
