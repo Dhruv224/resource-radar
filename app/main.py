@@ -1,13 +1,23 @@
+import logging
+
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 
 from app.config.db import ping
 from app.exceptions import AppException
 from app.routes.query_routes import router as query_router
+from app.routes.project_routes import router as project_router
+
+logging.basicConfig(
+    level=logging.INFO,
+    # format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    format="%(name)s: %(message)s",
+)
 
 app = FastAPI(title="Resource Radar", description="A tool to manage resources efficiently in client projects.", version="1.0.0")
 
 app.include_router(query_router)
+app.include_router(project_router)
 
 @app.get("/", status_code=302, summary="Redirect to Health Check", description="Redirects to the health check endpoint.")
 def root():

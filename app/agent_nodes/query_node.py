@@ -1,6 +1,6 @@
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 
-from app.config.llm import queryLLM
+from app.config.llm import llm
 from app.constants.prompts import PROMPT
 from app.graph.state import AgentState
 from app.tools import ALL_TOOLS
@@ -10,7 +10,7 @@ query_prompt = ChatPromptTemplate.from_messages([
     MessagesPlaceholder("messages"),
 ])
 
-llm_with_tools = queryLLM.bind_tools(ALL_TOOLS)
+llm_with_tools = llm.bind_tools(ALL_TOOLS)
 query_chain = query_prompt | llm_with_tools
 
 def query_node(state: AgentState) -> dict:

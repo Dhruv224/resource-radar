@@ -4,6 +4,10 @@ from langchain_core.messages import BaseMessage
 from langgraph.graph.message import add_messages
 from typing_extensions import TypedDict
 
+from app.schemas.llm_output import ExtractProjectDetails, RoleRequirement
+
 class AgentState(TypedDict):
     messages: Annotated[list[BaseMessage], add_messages]
-    next: Optional[str]
+    extracted_project: Optional[ExtractProjectDetails]
+    roles: Optional[list[RoleRequirement]]
+
