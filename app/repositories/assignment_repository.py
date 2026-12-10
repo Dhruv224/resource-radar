@@ -4,6 +4,7 @@ from bson import ObjectId
 from bson.errors import InvalidId
 
 from app.config.db import assignments
+from app.constants.constants import DEFAULT_LIMIT, MAX_LIMIT
 from app.exceptions import NotFoundException, ValidationException
 from app.models.assignment import Assignment
 
@@ -16,9 +17,13 @@ def _to_object_id(id_str: str, label: str) -> ObjectId:
     except InvalidId:
         raise ValidationException(f"Invalid {label} id: {id_str}")
 
-def get_all_assignments() -> List[Assignment]:
-    """Return every assignment."""
-    return [_parse(doc) for doc in assignments.find()]
+def _safe_limit(limit: int) -> int:
+    return min(limit, MAX_LIMIT)
+
+def get_all_assignments(limit: int = DEFAULT_LIMIT) -> List[Assignment]:
+    """Return every assignment, highest allocation first, capped at `limit` results."""
+    cursor = assignments.find().sort("allocation", -1).limit(_safe_limit(limit))
+    return [_parse(doc) for doc in cursor]
 
 def get_assignment_by_id(assignment_id: str) -> Assignment:
     """Return a single assignment by its MongoDB id.
@@ -33,21 +38,24 @@ def get_assignment_by_id(assignment_id: str) -> Assignment:
         raise NotFoundException(f"Assignment with id {assignment_id} not found")
     return _parse(doc)
 
-def get_assignments_by_project(project_id: str) -> List[Assignment]:
-    """Return all assignments for a given project."""
+def get_assignments_by_project(project_id: str, limit: int = DEFAULT_LIMIT) -> List[Assignment]:
+    """Return all assignments for a given project, highest allocation first,
+    capped at `limit` results."""
     oid = _to_object_id(project_id, "project")
-    cursor = assignments.find({"project_id": oid})
+    cursor = assignments.find({"project_id": oid}).sort("allocation", -1).limit(_safe_limit(limit))
     return [_parse(doc) for doc in cursor]
 
-def get_assignments_by_employee(employee_id: str) -> List[Assignment]:
-    """Return all assignments for a given employee."""
+def get_assignments_by_employee(employee_id: str, limit: int = DEFAULT_LIMIT) -> List[Assignment]:
+    """Return all assignments for a given employee, highest allocation first,
+    capped at `limit` results."""
     oid = _to_object_id(employee_id, "employee")
-    cursor = assignments.find({"employee_id": oid})
+    cursor = assignments.find({"employee_id": oid}).sort("allocation", -1).limit(_safe_limit(limit))
     return [_parse(doc) for doc in cursor]
 
-def get_project_team(project_id: str) -> List[dict]:
+def get_project_team(project_id: str, limit: int = DEFAULT_LIMIT) -> List[dict]:
     """Return the team assigned to a project, with each assignment enriched
-    with the employee's name, role, and seniority."""
+    with the employee's name, role, and seniority, highest allocation first,
+    capped at `limit` results."""
     oid = _to_object_id(project_id, "project")
 
     pipeline = [
@@ -61,6 +69,8 @@ def get_project_team(project_id: str) -> List[dict]:
             }
         },
         {"$unwind": "$employee"},
+        {"$sort": {"allocation": -1}},
+        {"$limit": _safe_limit(limit)},
         {
             "$project": {
                 "_id": 0,
@@ -77,9 +87,10 @@ def get_project_team(project_id: str) -> List[dict]:
     ]
     return list(assignments.aggregate(pipeline))
 
-def get_employee_projects(employee_id: str) -> List[dict]:
+def get_employee_projects(employee_id: str, limit: int = DEFAULT_LIMIT) -> List[dict]:
     """Return the projects an employee is assigned to, with each assignment
-    enriched with the project's client, name, and status."""
+    enriched with the project's client, name, and status, highest allocation
+    first, capped at `limit` results."""
     oid = _to_object_id(employee_id, "employee")
 
     pipeline = [
@@ -93,6 +104,8 @@ def get_employee_projects(employee_id: str) -> List[dict]:
             }
         },
         {"$unwind": "$project"},
+        {"$sort": {"allocation": -1}},
+        {"$limit": _safe_limit(limit)},
         {
             "$project": {
                 "_id": 0,

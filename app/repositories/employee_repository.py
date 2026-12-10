@@ -5,15 +5,21 @@ from bson import ObjectId
 from bson.errors import InvalidId
 
 from app.config.db import employees
+from app.constants.constants import DEFAULT_LIMIT, MAX_LIMIT
 from app.exceptions import NotFoundException, ValidationException
 from app.models.employee import Employee
 
 def _parse(doc: dict) -> Employee:
     return Employee(**doc)
 
-def get_all_employees() -> List[Employee]:
-    """Return every employee."""
-    return [_parse(doc) for doc in employees.find()]
+def _safe_limit(limit: int) -> int:
+    return min(limit, MAX_LIMIT)
+
+def get_all_employees(limit: int = DEFAULT_LIMIT) -> List[Employee]:
+    """Return every employee, sorted by lowest current allocation first,
+    capped at `limit` results."""
+    cursor = employees.find().sort("allocation", 1).limit(_safe_limit(limit))
+    return [_parse(doc) for doc in cursor]
 
 def get_employee_by_id(employee_id: str) -> Employee:
     """Return a single employee by its MongoDB id.
@@ -32,34 +38,71 @@ def get_employee_by_id(employee_id: str) -> Employee:
         raise NotFoundException(f"Employee with id {employee_id} not found")
     return _parse(doc)
 
-def get_employees_by_name(name: str) -> List[Employee]:
-    """Return employees whose name matches (case-insensitive, partial match)."""
-    cursor = employees.find({"name": {"$regex": name, "$options": "i"}})
+def get_employees_by_name(name: str, limit: int = DEFAULT_LIMIT) -> List[Employee]:
+    """Return employees whose name matches (case-insensitive, partial match),
+    sorted by lowest current allocation first, capped at `limit` results."""
+    cursor = employees.find({"name": {"$regex": name, "$options": "i"}}).sort("allocation", 1).limit(_safe_limit(limit))
     return [_parse(doc) for doc in cursor]
 
-def get_employees_by_role(role: str) -> List[Employee]:
-    """Return employees with the given role (e.g. 'Backend Engineer')."""
-    cursor = employees.find({"role": {"$regex": f"^{role}$", "$options": "i"}})
+def get_employees_by_role(role: str, limit: int = DEFAULT_LIMIT) -> List[Employee]:
+    """Return employees with the given role (e.g. 'Backend Engineer'),
+    sorted by lowest current allocation first, capped at `limit` results."""
+    cursor = employees.find({"role": {"$regex": f"^{role}$", "$options": "i"}}).sort("allocation", 1).limit(_safe_limit(limit))
     return [_parse(doc) for doc in cursor]
 
-def get_employees_by_seniority(seniority: str) -> List[Employee]:
-    """Return employees with the given seniority (e.g. 'Senior')."""
-    cursor = employees.find({"seniority": {"$regex": f"^{seniority}$", "$options": "i"}})
+def get_employees_by_seniority(seniority: str, limit: int = DEFAULT_LIMIT) -> List[Employee]:
+    """Return employees with the given seniority (e.g. 'Senior'),
+    sorted by lowest current allocation first, capped at `limit` results."""
+    cursor = employees.find({"seniority": {"$regex": f"^{seniority}$", "$options": "i"}}).sort("allocation", 1).limit(_safe_limit(limit))
     return [_parse(doc) for doc in cursor]
 
-def get_employees_by_skills(skills: List[str], match_all: bool = False) -> List[Employee]:
-    """Return employees who have at least one of `skills` (or all of them if match_all=True)."""
+def get_employees_by_skills(
+    skills: List[str],
+    match_all: bool = False,
+    limit: int = DEFAULT_LIMIT,
+    min_availability: Optional[int] = None,
+) -> List[Employee]:
+    """Return employees who have at least one of `skills` (or all of them if
+    match_all=True). Without min_availability, sorted by lowest current
+    allocation first (most available). With min_availability, filtered to
+    only employees with at least that much free capacity (100 - allocation),
+    then sorted by highest allocation first among qualifiers - i.e. the
+    tightest fit, not the most available. Capped at `limit` results."""
+
     operator = "$all" if match_all else "$in"
-    cursor = employees.find({"skills": {operator: skills}})
+    query: dict = {"skills": {operator: skills}}
+    sort_dir = 1
+
+    if min_availability is not None:
+        query["allocation"] = {"$lte": 100 - min_availability}
+        sort_dir = -1
+    cursor = employees.find(query).sort("allocation", sort_dir).limit(_safe_limit(limit))
+
     return [_parse(doc) for doc in cursor]
 
-def get_available_employees(max_allocation: int = 100, available_from: Optional[date] = None) -> List[Employee]:
+def get_available_employees(
+    max_allocation: int = 100,
+    available_from: Optional[date] = None,
+    limit: int = DEFAULT_LIMIT,
+    min_availability: Optional[int] = None,
+) -> List[Employee]:
     """Return employees whose current allocation is below `max_allocation`,
-    optionally available on or before `available_from`."""
+    optionally available on or before `available_from`. Without
+    min_availability, sorted by lowest current allocation first (most
+    available). With min_availability, additionally filtered to only
+    employees with at least that much free capacity, then sorted by highest
+    allocation first among qualifiers - i.e. the tightest fit. Capped at
+    `limit` results."""
+
     query: dict = {"allocation": {"$lt": max_allocation}}
     if available_from is not None:
         query["available_from"] = {"$lte": available_from.isoformat()}
-    cursor = employees.find(query)
+    sort_dir = 1
+    if min_availability is not None:
+        query["allocation"] = {"$lt": max_allocation, "$lte": 100 - min_availability}
+        sort_dir = -1
+        
+    cursor = employees.find(query).sort("allocation", sort_dir).limit(_safe_limit(limit))
     return [_parse(doc) for doc in cursor]
 
 def search_employees(
@@ -68,8 +111,15 @@ def search_employees(
     skills: Optional[List[str]] = None,
     min_allocation: Optional[int] = None,
     max_allocation: Optional[int] = None,
+    limit: int = DEFAULT_LIMIT,
+    min_availability: Optional[int] = None,
 ) -> List[Employee]:
-    """Flexible search combining any of the given filters."""
+    """Flexible search combining role, seniority, skills, and allocation
+    range filters. Without min_availability, sorted by lowest current
+    allocation first (most available). With min_availability, additionally
+    filtered to only employees with at least that much free capacity, then
+    sorted by highest allocation first among qualifiers - i.e. the tightest
+    fit. Only the filters provided are applied. Capped at `limit` results."""
     query: dict = {}
     if role:
         query["role"] = {"$regex": f"^{role}$", "$options": "i"}
@@ -77,13 +127,18 @@ def search_employees(
         query["seniority"] = {"$regex": f"^{seniority}$", "$options": "i"}
     if skills:
         query["skills"] = {"$in": skills}
-    if min_allocation is not None or max_allocation is not None:
-        allocation_filter: dict = {}
-        if min_allocation is not None:
-            allocation_filter["$gte"] = min_allocation
-        if max_allocation is not None:
-            allocation_filter["$lte"] = max_allocation
+
+    sort_dir = 1
+    allocation_filter: dict = {}
+    if min_allocation is not None:
+        allocation_filter["$gte"] = min_allocation
+    if max_allocation is not None:
+        allocation_filter["$lte"] = max_allocation
+    if min_availability is not None:
+        allocation_filter["$lte"] = min(allocation_filter.get("$lte", 100), 100 - min_availability)
+        sort_dir = -1
+    if allocation_filter:
         query["allocation"] = allocation_filter
 
-    cursor = employees.find(query)
+    cursor = employees.find(query).sort("allocation", sort_dir).limit(_safe_limit(limit))
     return [_parse(doc) for doc in cursor]

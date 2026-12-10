@@ -4,15 +4,20 @@ from bson import ObjectId
 from bson.errors import InvalidId
 
 from app.config.db import projects
+from app.constants.constants import DEFAULT_LIMIT, MAX_LIMIT
 from app.exceptions import NotFoundException, ValidationException
 from app.models.project import Project
 
 def _parse(doc: dict) -> Project:
     return Project(**doc)
 
-def get_all_projects() -> List[Project]:
-    """Return every project."""
-    return [_parse(doc) for doc in projects.find()]
+def _safe_limit(limit: int) -> int:
+    return min(limit, MAX_LIMIT)
+
+def get_all_projects(limit: int = DEFAULT_LIMIT) -> List[Project]:
+    """Return every project, newest start_date first, capped at `limit` results."""
+    cursor = projects.find().sort("start_date", -1).limit(_safe_limit(limit))
+    return [_parse(doc) for doc in cursor]
 
 def get_project_by_id(project_id: str) -> Project:
     """Return a single project by its MongoDB id.
@@ -31,28 +36,33 @@ def get_project_by_id(project_id: str) -> Project:
         raise NotFoundException(f"Project with id {project_id} not found")
     return _parse(doc)
 
-def get_projects_by_name(name: str) -> List[Project]:
-    """Return projects whose name matches (case-insensitive, partial match)."""
-    cursor = projects.find({"name": {"$regex": name, "$options": "i"}})
+def get_projects_by_name(name: str, limit: int = DEFAULT_LIMIT) -> List[Project]:
+    """Return projects whose name matches (case-insensitive, partial match),
+    newest start_date first, capped at `limit` results."""
+    cursor = projects.find({"name": {"$regex": name, "$options": "i"}}).sort("start_date", -1).limit(_safe_limit(limit))
     return [_parse(doc) for doc in cursor]
 
-def get_projects_by_client(client: str) -> List[Project]:
-    """Return projects for the given client (case-insensitive, partial match)."""
-    cursor = projects.find({"client": {"$regex": client, "$options": "i"}})
+def get_projects_by_client(client: str, limit: int = DEFAULT_LIMIT) -> List[Project]:
+    """Return projects for the given client (case-insensitive, partial match),
+    newest start_date first, capped at `limit` results."""
+    cursor = projects.find({"client": {"$regex": client, "$options": "i"}}).sort("start_date", -1).limit(_safe_limit(limit))
     return [_parse(doc) for doc in cursor]
 
-def get_projects_by_status(status: str) -> List[Project]:
-    """Return projects with the given status (e.g. 'active', 'completed')."""
-    cursor = projects.find({"status": {"$regex": f"^{status}$", "$options": "i"}})
+def get_projects_by_status(status: str, limit: int = DEFAULT_LIMIT) -> List[Project]:
+    """Return projects with the given status (e.g. 'active', 'completed'),
+    newest start_date first, capped at `limit` results."""
+    cursor = projects.find({"status": {"$regex": f"^{status}$", "$options": "i"}}).sort("start_date", -1).limit(_safe_limit(limit))
     return [_parse(doc) for doc in cursor]
 
 def search_projects(
     client: Optional[str] = None,
     status: Optional[str] = None,
     keyword: Optional[str] = None,
+    limit: int = DEFAULT_LIMIT,
 ) -> List[Project]:
     """Flexible search combining client, status, and a keyword matched against
-    the project name or requirement text."""
+    the project name or requirement text, newest start_date first. Capped at
+    `limit` results."""
     query: dict = {}
     if client:
         query["client"] = {"$regex": client, "$options": "i"}
@@ -64,5 +74,5 @@ def search_projects(
             {"requirement": {"$regex": keyword, "$options": "i"}},
         ]
 
-    cursor = projects.find(query)
+    cursor = projects.find(query).sort("start_date", -1).limit(_safe_limit(limit))
     return [_parse(doc) for doc in cursor]

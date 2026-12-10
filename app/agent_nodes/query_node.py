@@ -1,19 +1,19 @@
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 
 from app.config.llm import llm
-from app.constants.prompts import PROMPT
-from app.graph.state import AgentState
+from app.constants.prompts import QUERY_PROMPT
+from app.graph.state import QueryState
 from app.tools import ALL_TOOLS
 
 query_prompt = ChatPromptTemplate.from_messages([
-    ("system", PROMPT),
+    ("system", QUERY_PROMPT),
     MessagesPlaceholder("messages"),
 ])
 
 llm_with_tools = llm.bind_tools(ALL_TOOLS)
 query_chain = query_prompt | llm_with_tools
 
-def query_node(state: AgentState) -> dict:
+def query_node(state: QueryState) -> dict:
     """Agent node: runs the conversation through the prompt template and asks
     the LLM (bound to the Resource Radar tools) for its next message or tool call."""
     
