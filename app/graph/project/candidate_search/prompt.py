@@ -27,6 +27,9 @@ CANDIDATE_SEARCH_PROMPT = (
     - reason: grounded in tool output
 
     ## Hard rules
+    - You may be given a list of employee ids that must not be picked (excluded by the
+      reviewer, or already on another role). NEVER return any of them, even if they are
+      the best fit - skip them and take the next qualifying employee.
     - Anyone missing a stated requirement (skill, seniority or availability) NEVER goes
       in candidates. If you only found someone after dropping a filter, that proves
       they don't qualify.

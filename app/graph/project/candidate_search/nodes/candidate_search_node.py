@@ -4,6 +4,7 @@ from langchain_core.messages import HumanMessage
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 
 from app.core.llm import llm
+from app.core.logging_utils import format_tool_call
 from app.graph.project.candidate_search.prompt import CANDIDATE_SEARCH_PROMPT
 from app.graph.project.candidate_search.state import CandidateSearchState
 from app.schemas.llm_output import RoleCandidates
@@ -29,32 +30,27 @@ structured_llm = llm.with_structured_output(RoleCandidates)
 
 def candidate_search_node(state: CandidateSearchState) -> dict:
     """Agent node: reads the role-search conversation and either asks for an
-    employee-lookup tool, or produces its next message."""
+    employee-lookup tool, or - once there are no more tool calls - parses it
+    directly into the role's distinct candidate list."""
 
     response = candidate_chain.invoke({"messages": state["messages"]})
 
     if response.tool_calls:
         for call in response.tool_calls:
             logger.info(
-                "Candidate search [%s] requested tool call: %s(%s)",
-                state["role"].title, call["name"], call["args"],
+                "Candidate search [%s] requested tool call: %s",
+                state["role"].title, format_tool_call(call["name"], call["args"]),
             )
-
-    return {"messages": [response]}
-
-def finalize_candidate_node(state: CandidateSearchState) -> dict:
-    """Once the role-search conversation has no more tool calls left, parse the
-    resolved conversation into the role's distinct candidate list."""
+        return {"messages": [response]}
 
     finalize_request = HumanMessage(
         f"This role needs {state['role'].count} people. "
         "Now output the best distinct candidates as the structured response."
     )
-    result = structured_llm.invoke([*state["messages"], finalize_request])
-    
+    result = structured_llm.invoke([*state["messages"], response, finalize_request])
     logger.info("Candidate search [%s] result: %s", state["role"].title, result.candidates)
     
     if result.shortfall_note:
         logger.info("Candidate search [%s] shortfall: %s", state["role"].title, result.shortfall_note)
 
-    return {"suggestions": result.candidates, "shortfall_note": result.shortfall_note}
+    return {"messages": [response], "suggestions": result.candidates, "shortfall_note": result.shortfall_note}

@@ -38,6 +38,14 @@ def get_employee_by_id(employee_id: str) -> Employee:
         raise NotFoundException(f"Employee with id {employee_id} not found")
     return _parse(doc)
 
+def find_employee_by_id(employee_id: str) -> Optional[Employee]:
+    """Like get_employee_by_id, but returns None for an unknown or malformed
+    id instead of raising - for checking ids that came from an LLM."""
+    try:
+        return get_employee_by_id(employee_id)
+    except (ValidationException, NotFoundException):
+        return None
+
 def get_employees_by_name(name: str, limit: int = DEFAULT_LIMIT) -> List[Employee]:
     """Return employees whose name matches (case-insensitive, partial match),
     sorted by lowest current allocation first, capped at `limit` results."""
