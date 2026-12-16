@@ -7,6 +7,7 @@ builder (to catch anyone whose capacity changed between rounds)."""
 
 from typing import Optional
 
+from app.core.role_match import titles_match
 from app.models.employee import Employee
 from app.schemas.llm_output import RoleRequirement
 
@@ -35,7 +36,7 @@ def check_candidate(role: RoleRequirement, employee: Employee, allocation: int) 
         required = {s.lower() for s in role.skills}
         if not required & {s.lower() for s in employee.skills}:
             return f"{name}: missing required skill(s) {role.skills}"
-    elif role.title.lower() not in employee.role.lower() and employee.role.lower() not in role.title.lower():
+    elif not titles_match(role.title, employee.role):
         return f"{name}: actual role '{employee.role}' does not match requested '{role.title}'"
 
     return None

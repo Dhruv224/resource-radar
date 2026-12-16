@@ -1,3 +1,4 @@
+import re
 from datetime import date
 from typing import List, Optional
 
@@ -5,6 +6,7 @@ from bson import ObjectId
 from bson.errors import InvalidId
 
 from app.core.db import employees
+from app.core.role_match import role_regex
 from app.core.constants import DEFAULT_LIMIT, MAX_LIMIT
 from app.core.exceptions import NotFoundException, ValidationException
 from app.models.employee import Employee
@@ -53,9 +55,9 @@ def get_employees_by_name(name: str, limit: int = DEFAULT_LIMIT) -> List[Employe
     return [_parse(doc) for doc in cursor]
 
 def get_employees_by_role(role: str, limit: int = DEFAULT_LIMIT) -> List[Employee]:
-    """Return employees with the given role (e.g. 'Backend Engineer'),
+    """Return employees with the given role (e.g. 'Backend Engineer'; 'Backend Developer' or just 'Backend' match too),
     sorted by lowest current allocation first, capped at `limit` results."""
-    cursor = employees.find({"role": {"$regex": f"^{role}$", "$options": "i"}}).sort("allocation", 1).limit(_safe_limit(limit))
+    cursor = employees.find({"role": {"$regex": role_regex(role), "$options": "i"}}).sort("allocation", 1).limit(_safe_limit(limit))
     return [_parse(doc) for doc in cursor]
 
 def get_employees_by_seniority(seniority: str, limit: int = DEFAULT_LIMIT) -> List[Employee]:
@@ -63,6 +65,11 @@ def get_employees_by_seniority(seniority: str, limit: int = DEFAULT_LIMIT) -> Li
     sorted by lowest current allocation first, capped at `limit` results."""
     cursor = employees.find({"seniority": {"$regex": f"^{seniority}$", "$options": "i"}}).sort("allocation", 1).limit(_safe_limit(limit))
     return [_parse(doc) for doc in cursor]
+
+def _skill_patterns(skills: List[str]) -> list:
+    """Skills are stored lowercase but the LLM often writes "React"; a plain $in is
+    case-sensitive and would return nothing. Match each skill exactly, ignoring case."""
+    return [re.compile(f"^{re.escape(s.strip())}$", re.IGNORECASE) for s in skills if s.strip()]
 
 def get_employees_by_skills(
     skills: List[str],
@@ -78,7 +85,7 @@ def get_employees_by_skills(
     tightest fit, not the most available. Capped at `limit` results."""
 
     operator = "$all" if match_all else "$in"
-    query: dict = {"skills": {operator: skills}}
+    query: dict = {"skills": {operator: _skill_patterns(skills)}}
     sort_dir = 1
 
     if min_availability is not None:
@@ -130,11 +137,11 @@ def search_employees(
     fit. Only the filters provided are applied. Capped at `limit` results."""
     query: dict = {}
     if role:
-        query["role"] = {"$regex": f"^{role}$", "$options": "i"}
+        query["role"] = {"$regex": role_regex(role), "$options": "i"}
     if seniority:
         query["seniority"] = {"$regex": f"^{seniority}$", "$options": "i"}
     if skills:
-        query["skills"] = {"$in": skills}
+        query["skills"] = {"$in": _skill_patterns(skills)}
 
     sort_dir = 1
     allocation_filter: dict = {}

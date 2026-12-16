@@ -23,8 +23,11 @@ ROLE_BREAKDOWN_PROMPT = (
 
     For each role give:
     - title: a short role title (e.g. "Backend Engineer", "AWS/DevOps Engineer", "QA Engineer")
-    - skills: the specific skills that role needs, taken from the requirement text
-      (e.g. ["python", "django"]), lowercased to match how skills are stored
+    - skills: concrete technologies or tools the requirement text names for that role
+      (e.g. ["python", "django"], ["react"], ["aws", "docker"]), lowercased to match how
+      skills are stored. NEVER use the role's discipline as a skill: "frontend",
+      "backend", "devops", "qa" are roles, not skills. If the text names no technologies
+      for a role (e.g. just "a QA developer"), return an empty list.
     - seniority: only if the text implies one (e.g. "senior", "junior"); otherwise omit it
     - count: how many people are needed for this role. If the text states a number
       (e.g. "2 React developers", "a team of 3 QA engineers"), use it exactly. If it

@@ -8,6 +8,9 @@ CANDIDATE_SEARCH_PROMPT = (
     Use only employees and ids returned by the tools. Never invent or guess.
 
     ## Searching
+    - If the role lists no skills, match on the role's discipline. Titles vary
+      ("Frontend Developer" = "Frontend Engineer", "QA Developer" = "QA Engineer"), so list
+      available employees and judge by their role rather than searching an exact title.
     - If a required availability '%' is given, pass it to the search tool. Don't filter
       or rank by availability yourself. Results come back ordered by closest fit, so
       take the first one that also passes the skill and seniority checks.
@@ -22,8 +25,9 @@ CANDIDATE_SEARCH_PROMPT = (
 
     ## Each candidate
     - id: taken from tool output
-    - proposed_allocation (0-100): equal to the required '%' if one was given; any other
-      value needs an explicit reason
+    - proposed_allocation (1-100): equal to the required '%' if one was given; if none
+      was given, the employee's full free capacity (100 minus their current allocation).
+      Never 0 - an employee with 0% allocated is fully free, not unavailable.
     - reason: grounded in tool output
 
     ## Hard rules

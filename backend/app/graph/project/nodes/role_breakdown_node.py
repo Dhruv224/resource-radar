@@ -22,7 +22,11 @@ def role_breakdown_node(state: AgentState) -> dict:
   it needs staffed, gives each a stable id ("r1", "r2", ...), and marks every
   role for a search."""
 
-  breakdown = breakdown_chain.invoke({"requirement": state["extracted_project"].requirement})
+  requirement = (state["extracted_project"].requirement or "").strip()
+  if not requirement:
+    first = state["messages"][0].content if state.get("messages") else ""
+    requirement = first if isinstance(first, str) else str(first)
+  breakdown = breakdown_chain.invoke({"requirement": requirement})
 
   roles = {
     f"r{n}": RoleRequirement(id=f"r{n}", **draft.model_dump())

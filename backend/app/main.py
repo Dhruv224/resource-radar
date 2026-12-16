@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 from app.core.db import ping
 from app.core.exceptions import AppException
 from app.routes.query_routes import router as query_router
+from app.routes.employee_routes import router as employee_router
 from app.routes.project_routes import router as project_router
 
 logging.basicConfig(
@@ -27,6 +28,7 @@ app.add_middleware(
 
 app.include_router(query_router)
 app.include_router(project_router)
+app.include_router(employee_router)
 
 @app.get("/", status_code=302, summary="Redirect to Health Check", description="Redirects to the health check endpoint.")
 def root():
