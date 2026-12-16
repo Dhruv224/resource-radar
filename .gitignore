@@ -2,3 +2,7 @@
 __pycache__/
 .env
 *.db
+.pytest_cache/
+node_modules/
+.next/
+.env.local
