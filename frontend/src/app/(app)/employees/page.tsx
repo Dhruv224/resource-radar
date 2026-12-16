@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { ChatPanel } from "@/components/ChatPanel";
 import { EmployeeDrawer } from "@/components/EmployeeDrawer";
 import { AllocationBar, Card, ErrorBox, inputClass, SkillChips, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -33,7 +32,7 @@ export default function EmployeesPage() {
     <div className="space-y-6">
       <h1 className="text-xl font-semibold text-slate-900">Employees</h1>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
+      <div>
         <Card>
           <div className="mb-4 flex flex-wrap gap-2">
             <input
@@ -117,13 +116,6 @@ export default function EmployeesPage() {
             </div>
           )}
         </Card>
-
-        <ChatPanel
-          storageKey="rr:chat:employees"
-          title="Ask about employees"
-          placeholder="e.g. Who knows Python and is free?"
-          suggestions={["Who has React skills and is at least 50% free?", "List all senior engineers"]}
-        />
       </div>
 
       {selected && <EmployeeDrawer id={selected} onClose={() => setSelected(null)} />}

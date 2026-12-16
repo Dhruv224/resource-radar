@@ -12,7 +12,7 @@ const TABS = [
 export function NavTabs() {
   const pathname = usePathname();
   return (
-    <header className="border-b border-slate-200 bg-surface">
+    <header className="shrink-0 border-b border-slate-200 bg-surface">
       <div className="mx-auto flex max-w-6xl items-center gap-8 px-6">
         <Link href="/projects" className="py-4 text-base font-semibold text-slate-900">
           Resource Radar

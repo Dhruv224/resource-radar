@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ChatPanel } from "@/components/ChatPanel";
 import { Card, ErrorBox, inputClass, primaryButton, Spinner, StatusBadge } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAsync, useDebounced } from "@/lib/useAsync";
@@ -23,7 +22,7 @@ export default function ProjectsPage() {
         </Link>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
+      <div>
         <Card>
           <div className="mb-4 flex flex-wrap gap-2">
             <input
@@ -86,13 +85,6 @@ export default function ProjectsPage() {
             </div>
           )}
         </Card>
-
-        <ChatPanel
-          storageKey="rr:chat:projects"
-          title="Ask about projects"
-          placeholder="e.g. Which projects start next month?"
-          suggestions={["Which projects are currently active?", "Who is working on each active project?"]}
-        />
       </div>
     </div>
   );

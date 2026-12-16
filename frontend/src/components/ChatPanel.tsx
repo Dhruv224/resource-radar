@@ -43,7 +43,7 @@ export function ChatPanel({ storageKey, title, placeholder, suggestions = [] }: 
   }
 
   return (
-    <section className="flex h-[32rem] flex-col rounded-xl border border-slate-200 bg-surface shadow-sm" aria-label={title}>
+    <section className="flex h-full min-h-0 flex-col bg-surface" aria-label={title}>
       <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
         <h2 className="text-sm font-semibold text-slate-800">{title}</h2>
         {turns.length > 0 && (
@@ -53,7 +53,7 @@ export function ChatPanel({ storageKey, title, placeholder, suggestions = [] }: 
         )}
       </div>
 
-      <div className="flex-1 space-y-3 overflow-y-auto px-4 py-3" aria-live="polite">
+      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3" aria-live="polite">
         {turns.length === 0 && (
           <div className="space-y-2 text-sm text-slate-500">
             <p>Ask a question in plain English.</p>
